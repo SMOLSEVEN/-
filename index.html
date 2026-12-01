@@ -18,7 +18,7 @@
   <!-- 頂部導覽列 -->
   <header class="bg-indigo-600 text-white shadow-md sticky top-0 z-10">
     <div class="max-w-3xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="switchTab('home')">
         <span class="bg-amber-400 text-indigo-950 font-extrabold px-2.5 py-0.5 rounded text-sm">TOEIC 750+</span>
         <h1 class="text-lg sm:text-xl font-bold tracking-wide">核心商務單字特訓</h1>
       </div>
@@ -32,15 +32,18 @@
     </div>
 
     <!-- 分頁選單 -->
-    <nav class="bg-indigo-700/60 border-t border-indigo-500/40">
-      <div class="max-w-3xl mx-auto px-4 flex">
-        <button onclick="switchTab('flashcard')" id="tab-flashcard" class="flex-1 py-3 text-sm sm:text-base font-semibold border-b-2 border-amber-400 text-white transition">
-          📇 單字卡學習
+    <nav class="bg-indigo-700/60 border-t border-indigo-500/40 overflow-x-auto">
+      <div class="max-w-3xl mx-auto px-2 sm:px-4 flex">
+        <button onclick="switchTab('home')" id="tab-home" class="flex-1 py-3 px-2 text-xs sm:text-base font-semibold border-b-2 border-amber-400 text-white whitespace-nowrap transition">
+          🏠 學習總覽
         </button>
-        <button onclick="switchTab('quiz')" id="tab-quiz" class="flex-1 py-3 text-sm sm:text-base font-semibold border-b-2 border-transparent text-indigo-200 hover:text-white transition">
+        <button onclick="switchTab('flashcard')" id="tab-flashcard" class="flex-1 py-3 px-2 text-xs sm:text-base font-semibold border-b-2 border-transparent text-indigo-200 hover:text-white whitespace-nowrap transition">
+          📇 單字卡
+        </button>
+        <button onclick="switchTab('quiz')" id="tab-quiz" class="flex-1 py-3 px-2 text-xs sm:text-base font-semibold border-b-2 border-transparent text-indigo-200 hover:text-white whitespace-nowrap transition">
           ✍️ 隨堂測驗
         </button>
-        <button onclick="switchTab('mistakes')" id="tab-mistakes" class="flex-1 py-3 text-sm sm:text-base font-semibold border-b-2 border-transparent text-indigo-200 hover:text-white transition flex items-center justify-center gap-1.5">
+        <button onclick="switchTab('mistakes')" id="tab-mistakes" class="flex-1 py-3 px-2 text-xs sm:text-base font-semibold border-b-2 border-transparent text-indigo-200 hover:text-white whitespace-nowrap transition flex items-center justify-center gap-1.5">
           📕 錯題本
           <span id="mistake-badge" class="bg-rose-500 text-white text-xs px-2 py-0.5 rounded-full font-bold">0</span>
         </button>
@@ -50,8 +53,85 @@
 
   <main class="max-w-3xl mx-auto px-4 py-6 sm:py-8">
 
+    <!-- ==================== 0. 學習總覽主頁面 (Home Dashboard) ==================== -->
+    <section id="view-home" class="space-y-6">
+      <!-- 歡迎橫幅與總進度儀表板 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">歡迎回來！準備好衝刺 750 分了嗎？</h2>
+            <p class="text-sm text-slate-500 mt-0.5">每天花 10 分鐘熟悉商務高頻單字與英美口音。</p>
+          </div>
+          <span id="home-mastery-percent" class="text-2xl font-black text-indigo-600 bg-indigo-50 px-3.5 py-1.5 rounded-xl">0%</span>
+        </div>
+
+        <!-- 進度條 -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-semibold text-slate-500">
+            <span>整體熟記完成度</span>
+            <span><strong id="home-mastered-ratio" class="text-slate-700">0 / 20</strong> 字</span>
+          </div>
+          <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+            <div id="home-progress-bar" class="bg-gradient-to-r from-indigo-500 to-emerald-500 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 三大數據指標卡片 -->
+        <div class="grid grid-cols-3 gap-3 pt-1">
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100 text-center">
+            <span class="text-xs text-slate-500 block">核心字庫</span>
+            <strong id="stat-total" class="text-xl sm:text-2xl font-extrabold text-slate-800">20</strong>
+          </div>
+          <div class="bg-emerald-50/70 p-3.5 rounded-xl border border-emerald-100 text-center">
+            <span class="text-xs text-emerald-700 block">已熟記</span>
+            <strong id="stat-mastered" class="text-xl sm:text-2xl font-extrabold text-emerald-600">0</strong>
+          </div>
+          <div class="bg-rose-50/70 p-3.5 rounded-xl border border-rose-100 text-center">
+            <span class="text-xs text-rose-700 block">待複習錯題</span>
+            <strong id="stat-mistakes" class="text-xl sm:text-2xl font-extrabold text-rose-600">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- 三大模式快速入口按鈕 -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <button onclick="switchTab('flashcard')" class="bg-white hover:border-indigo-400 hover:shadow-md p-5 rounded-2xl border border-slate-200 text-left transition group space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl group-hover:scale-110 transition">📇</div>
+          <h3 class="font-bold text-slate-900 text-base">開始單字卡</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">3D 翻牌記憶法，搭配美英發音與商務例句。</p>
+        </button>
+
+        <button onclick="switchTab('quiz')" class="bg-white hover:border-amber-400 hover:shadow-md p-5 rounded-2xl border border-slate-200 text-left transition group space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl group-hover:scale-110 transition">✍️</div>
+          <h3 class="font-bold text-slate-900 text-base">隨堂 10 題測驗</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">隨機抽考四選一，即時檢驗字義反應速度。</p>
+        </button>
+
+        <button onclick="switchTab('mistakes')" class="bg-white hover:border-rose-400 hover:shadow-md p-5 rounded-2xl border border-slate-200 text-left transition group space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl group-hover:scale-110 transition">📕</div>
+          <h3 class="font-bold text-slate-900 text-base">錯題本特訓</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">針對答錯的弱點單字集中複習與消滅。</p>
+        </button>
+      </div>
+
+      <!-- 全部單字總表 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">📚 核心單字總表（一鍵發音）</h3>
+            <p class="text-xs text-slate-500">點擊單字列可直接跳轉至該張單字卡</p>
+          </div>
+          <input type="text" id="vocab-search" oninput="renderWordList()" placeholder="搜尋英文或中文..." class="px-3.5 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500 w-full sm:w-56" />
+        </div>
+
+        <div id="home-word-list" class="divide-y divide-slate-100 max-h-[460px] overflow-y-auto">
+          <!-- 由 JS 動態渲染 -->
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== 1. 單字卡學習區 ==================== -->
-    <section id="view-flashcard" class="space-y-6">
+    <section id="view-flashcard" class="hidden space-y-6">
       <!-- 進度條 -->
       <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
         <div class="flex justify-between text-sm text-slate-600 mb-1.5 font-medium">
@@ -133,7 +213,7 @@
       <div id="quiz-container" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6">
         <div class="flex justify-between items-center border-b border-slate-100 pb-4">
           <div>
-            <span id="quiz-mode-label" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-indigo-50 text-indigo-600">全範圍測驗 (20題)</span>
+            <span id="quiz-mode-label" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-indigo-50 text-indigo-600">全範圍測驗 (10題)</span>
             <p class="text-sm text-slate-500 mt-1">第 <strong id="q-current">1</strong> / <span id="q-total">10</span> 題</p>
           </div>
           <div class="text-right">
@@ -260,7 +340,7 @@
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = currentAccent;
-      utterance.rate = 0.92; // 略微放慢語速，適合單字學習
+      utterance.rate = 0.92;
       window.speechSynthesis.speak(utterance);
     }
 
@@ -275,7 +355,6 @@
         ukBtn.className = "px-2 py-0.5 rounded-full bg-white text-indigo-700 font-bold transition";
         usBtn.className = "px-2 py-0.5 rounded-full text-indigo-100 hover:text-white transition";
       }
-      speakCurrentWord();
     }
 
     function speakCurrentWord() {
@@ -294,7 +373,7 @@
 
     // ==================== 分頁切換 ====================
     function switchTab(tab) {
-      ['flashcard', 'quiz', 'mistakes'].forEach(t => {
+      ['home', 'flashcard', 'quiz', 'mistakes'].forEach(t => {
         document.getElementById(`view-${t}`).classList.add('hidden');
         const tabBtn = document.getElementById(`tab-${t}`);
         tabBtn.classList.remove('border-amber-400', 'text-white');
@@ -306,11 +385,75 @@
       activeBtn.classList.remove('border-transparent', 'text-indigo-200');
       activeBtn.classList.add('border-amber-400', 'text-white');
 
+      if (tab === 'home') renderHomeDashboard();
+      if (tab === 'flashcard') renderFlashcard();
       if (tab === 'quiz') startQuiz('all');
       if (tab === 'mistakes') renderMistakes();
     }
 
-    // ==================== 單字卡功能 ====================
+    // ==================== 0. 學習總覽主頁面渲染 ====================
+    function renderHomeDashboard() {
+      const total = VOCAB_DATA.length;
+      const mastered = masteredIds.length;
+      const mistakes = mistakeIds.length;
+      const percent = Math.round((mastered / total) * 100);
+
+      document.getElementById('home-mastery-percent').textContent = `${percent}%`;
+      document.getElementById('home-mastered-ratio').textContent = `${mastered} / ${total}`;
+      document.getElementById('home-progress-bar').style.width = `${percent}%`;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-mastered').textContent = mastered;
+      document.getElementById('stat-mistakes').textContent = mistakes;
+
+      renderWordList();
+    }
+
+    function renderWordList() {
+      const keyword = (document.getElementById('vocab-search').value || '').trim().toLowerCase();
+      const container = document.getElementById('home-word-list');
+
+      const filtered = VOCAB_DATA.filter(item =>
+        item.word.toLowerCase().includes(keyword) ||
+        item.meaning.includes(keyword) ||
+        item.category.includes(keyword)
+      );
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">找不到符合「${keyword}」的單字</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((item, idx) => {
+        const originalIndex = VOCAB_DATA.findIndex(v => v.id === item.id);
+        const isMastered = masteredIds.includes(item.id);
+        const isMistake = mistakeIds.includes(item.id);
+
+        return `
+          <div onclick="jumpToFlashcard(${originalIndex})" class="p-4 hover:bg-slate-50 cursor-pointer transition flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-extrabold text-slate-900 text-base">${item.word}</span>
+                <span class="text-xs font-mono text-slate-400">${item.phonetic} · ${item.pos}</span>
+                ${isMastered ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-600">✓ 已熟記</span>' : ''}
+                ${isMistake ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-rose-50 text-rose-600">需複習</span>' : ''}
+              </div>
+              <p class="text-sm text-slate-600 mt-0.5 truncate">${item.meaning}</p>
+            </div>
+            <button onclick="event.stopPropagation(); speakText('${item.word}')" title="發音" class="shrink-0 p-2.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-600 active:scale-95 transition">
+              🔊
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function jumpToFlashcard(index) {
+      currentIndex = index;
+      switchTab('flashcard');
+    }
+
+    // ==================== 1. 單字卡功能 ====================
     function renderFlashcard() {
       const item = VOCAB_DATA[currentIndex];
       isFlipped = false;
@@ -323,12 +466,10 @@
       document.getElementById('fc-example-en').textContent = item.en;
       document.getElementById('fc-example-zh').textContent = item.zh;
 
-      // 更新進度條
       document.getElementById('fc-progress-text').textContent = `${currentIndex + 1} / ${VOCAB_DATA.length}`;
       document.getElementById('fc-progress-bar').style.width = `${((currentIndex + 1) / VOCAB_DATA.length) * 100}%`;
       document.getElementById('mastered-count').textContent = masteredIds.length;
 
-      // 更新已熟記狀態
       const isMastered = masteredIds.includes(item.id);
       const tag = document.getElementById('fc-mastered-tag');
       const btn = document.getElementById('btn-toggle-mastered');
@@ -374,7 +515,7 @@
       renderFlashcard();
     }
 
-    // ==================== 測驗系統 ====================
+    // ==================== 2. 測驗系統 ====================
     function shuffle(array) {
       return [...array].sort(() => Math.random() - 0.5);
     }
@@ -413,7 +554,6 @@
       document.getElementById('q-phonetic').textContent = `${currentQ.phonetic} · ${currentQ.pos}`;
       document.getElementById('q-feedback').classList.add('hidden');
 
-      // 產生 3 個錯誤選項 + 1 個正確選項
       const distractors = shuffle(VOCAB_DATA.filter(v => v.id !== currentQ.id)).slice(0, 3);
       const options = shuffle([currentQ, ...distractors]);
 
@@ -428,7 +568,6 @@
         optionsContainer.appendChild(btn);
       });
 
-      // 自動朗讀一次題目單字
       speakText(currentQ.word);
     }
 
@@ -457,7 +596,6 @@
         feedbackTitle.textContent = "✅ 答對了！";
         feedbackTitle.className = "font-bold text-base text-emerald-600";
 
-        // 若在錯題特訓模式下答對，自動移出錯題本
         if (quizMode === 'mistakes') {
           removeMistake(questionItem.id, false);
           feedbackTitle.textContent = "✅ 答對了！已自動將此單字移出錯題本。";
@@ -497,7 +635,7 @@
       }
     }
 
-    // ==================== 錯題本功能 ====================
+    // ==================== 3. 錯題本功能 ====================
     function addMistake(id) {
       if (!mistakeIds.includes(id)) {
         mistakeIds.push(id);
@@ -574,8 +712,8 @@
       if (e.key === ' ') { e.preventDefault(); flipCard(); }
     });
 
-    // 初始化畫面
-    renderFlashcard();
+    // 初始化預設畫面（學習總覽）
+    renderHomeDashboard();
     updateMistakeBadge();
   </script>
 </body>
